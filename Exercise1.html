@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Facts API</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+          text-align: center;
+        }
+
+        #loadBtn {
+          display: block;
+          margin: 20px auto;
+          padding: 10px 20px;
+          font-size: 16px;
+          cursor: pointer;
+        }
+
+        #facts-container {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+        }
+
+        .fact {
+          background-color: white;
+          border-radius: 8px;
+          padding: 15px;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .fact p {
+          margin: 0 0 10px;
+        }
+
+    </style>
+  </head>
+  <body>
+
+    <h1>Цікаві факти про котів</h1>
+
+    <button id="loadBtn">Завантажити факти</button>
+
+    <div id="facts-container"></div>
+
+    <script>
+
+      // Задача 1. Використовуючи один з АРІ "https://github.com/public-apis/public-apis#animals" та функцію fetch організувати завантаження та відображення даних
+
+
+    class CatFactService {
+        constructor() {
+          this.baseUrl = 'https://catfact.ninja/facts'
+        }
+
+        async getFacts(limit = 5) {
+            try {
+              const response = await fetch(`${this.baseUrl}?limit=${limit}`)
+
+              if (!response.ok) {
+                throw new Error('Помилка завантаження даних')
+              }
+
+              const data = await response.json()
+              return data.data
+
+            } 
+            catch (error) {
+              console.error(error)
+              return []
+            }
+        }
+    }
+
+    class CatFactView {
+        constructor(containerSelector) {
+          this.container = document.querySelector(containerSelector)
+        }
+
+        createFactCard({fact, length}) {
+          return `<div class="fact"> <p>${fact}</p>Кількість символів: ${length}</div>`
+        }
+
+        render(facts) {
+          this.container.innerHTML = facts.map(fact => this.createFactCard(fact)).join('')
+        }
+    }
+
+    class App {
+      constructor() {
+        this.service = new CatFactService()
+        this.view = new CatFactView('#facts-container')
+        this.loadBtn = document.getElementById('loadBtn')
+        this.loadBtn.addEventListener('click', () => {
+          this.loadFacts()
+        })
+      }
+
+        async loadFacts() {
+          const facts = await this.service.getFacts(5)
+          this.view.render(facts)
+        }
+    }
+
+    new App()
+
+    </script>
+
+  </body>
+</html>
